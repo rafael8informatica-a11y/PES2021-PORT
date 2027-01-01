@@ -37,11 +37,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 
 enum class AppTab(val title: String, val icon: ImageVector) {
-    Games("Games", Icons.Rounded.SportsEsports),
-    Controls("Controls", Icons.Rounded.Gamepad),
-    Components("Components", Icons.Rounded.Inventory2),
-    Drivers("Drivers", Icons.Rounded.Memory),
-    Settings("Settings", Icons.Rounded.Settings)
+    Games("Jogos", Icons.Rounded.SportsEsports),
+    Controls("Controles", Icons.Rounded.Gamepad),
+    Components("Componentes", Icons.Rounded.Inventory2),
+    Drivers("Gráficos", Icons.Rounded.Memory),
+    Settings("Ajustes", Icons.Rounded.Settings)
 }
 
 /**
@@ -68,7 +68,7 @@ fun AppShell(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (showLogs) "Launcher log" else tab.title) },
+                title = { Text(if (showLogs) "Registro do sistema" else if (tab == AppTab.Games) "PES 2021 PORT" else tab.title) },
                 navigationIcon = {
                     if (showLogs) {
                         IconButton(onClick = { onShowLogs(false) }) {
