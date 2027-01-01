@@ -440,12 +440,28 @@ object ContainerManager {
         val nativeLibraryPath = nativeLibraryDirs.joinToString(File.pathSeparator) { it.absolutePath }
         val driDirs = listOf(File(imagefs, "usr/lib/aarch64-linux-gnu/dri"),
             File(imagefs, "usr/lib/dri"), File(imagefs, "usr/lib64/dri")).filter { it.isDirectory }
+        // PanPlay 1.2.7's Direct3D path is DXVK -> Vulkan. A missing desktop libGL.so.1
+        // is a WineD3D/OpenGL limitation, not proof that the DXVK path cannot render.
+        // The selected PanVK ICD is an Android-native driver and is separate from imagefs libvulkan placeholders.
+        val vkDriverFile = File(selectedDriver.libPath)
+        val vkDriverStatus = when {
+            vkDriverFile.isFile && vkDriverFile.length() > 0L && vkDriverFile.canRead() ->
+                "Vulkan ICD library candidate found: ${vkDriverFile.absolutePath} (${vkDriverFile.length()} bytes)"
+            else -> "Vulkan ICD library unavailable: ${vkDriverFile.absolutePath} (exists=${vkDriverFile.exists()}, bytes=${if (vkDriverFile.exists()) vkDriverFile.length() else -1L})"
+        }
         val glStatus = when {
-            glLibrary != null -> "OpenGL desktop library candidate found: ${glLibrary.absolutePath}; DRI=${driDirs.joinToString()}"
-            emptyGlCandidate != null -> "OpenGL unavailable: found zero-byte placeholder ${emptyGlCandidate.absolutePath}; no loadable libGL.so.1"
-            else -> "OpenGL desktop library missing from imagefs/Wine paths; Vulkan configuration remains enabled"
+            glLibrary != null -> "Desktop OpenGL library candidate found: ${glLibrary.absolutePath}; DRI=${driDirs.joinToString()}"
+            emptyGlCandidate != null && dxvk ->
+                "Desktop OpenGL unavailable: zero-byte placeholder ${emptyGlCandidate.absolutePath}; DXVK uses Vulkan, so this alone does not block the DXVK route"
+            emptyGlCandidate != null ->
+                "Desktop OpenGL unavailable: zero-byte placeholder ${emptyGlCandidate.absolutePath}; WineD3D/OpenGL route is not ready"
+            dxvk ->
+                "Desktop OpenGL not found; DXVK is selected and uses Vulkan rather than desktop libGL.so.1"
+            else ->
+                "Desktop OpenGL library missing from imagefs/Wine paths; WineD3D/OpenGL route is not ready"
         }
         android.util.Log.i("PanPlay-Graphics", glStatus)
+        android.util.Log.i("PanPlay-Graphics", vkDriverStatus)
 
         val envMap = mutableMapOf(
             "WINEPREFIX" to File(containerDir, ".wine").absolutePath,
