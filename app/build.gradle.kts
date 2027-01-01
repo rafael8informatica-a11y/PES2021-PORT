@@ -77,8 +77,8 @@ android {
         minSdk = 28
         // targetSdk 28: W^X (targetSdk>=29) blocks execve of wine/wineserver from app data; linker64 fails ("could not exec the wine loader"). Same as Winlator/GameNative legacy.
         targetSdk = 28
-        versionCode = 13
-        versionName = "0.13.0-panplay127"
+        versionCode = 14
+        versionName = "0.14.0-panplay127-v27"
 
         ndk {
             abiFilters.add("arm64-v8a")
