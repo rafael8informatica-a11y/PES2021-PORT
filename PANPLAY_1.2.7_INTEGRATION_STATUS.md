@@ -27,7 +27,7 @@
 
 ## Version provenance
 
-The imported source is the user-provided `panplay-main_1.zip`, commit `d32a7f49f41ecc1c9818f0bb81d28362e3ef2cd4`, identified by its README/build metadata as PanPlay 1.2.7. Its bundled driver pin is PanVK Kbase RC3 / Mesa 26.3.0-devel, not the later PanPlay 1.4.1 / Mesa 27.0.0 stack.
+The imported source is the user-provided `panplay-main_1.zip`, commit `d32a7f49f41ecc1c9818f0bb81d28362e3ef2cd4`, identified by its README/build metadata as PanPlay 1.2.7. The launcher engine source remains PanPlay 1.2.7, but the bundled Vulkan driver pin has now been upgraded separately to Mesa PanVK 27.0.0 (`git-521d5e60aa`, universal Mali v6–v14; Mali v9/G57 tested). This does not upgrade the launcher engine to PanPlay 1.4.1.
 
 ## Work completed in this adaptation pass
 
@@ -48,3 +48,12 @@ The imported source is the user-provided `panplay-main_1.zip`, commit `d32a7f49f
 - Imported shell build scripts passed `sh -n` syntax validation.
 - Gradle/APK build was attempted but could not start: Gradle 9.5.0 distribution download failed with DNS `UnknownHostException` for `services.gradle.org`; Android SDK/NDK are not installed in this workspace.
 - Kotlin/Android compilation, APK packaging and device execution remain unverified.
+
+
+## Graphics update — 2027-01-01
+
+- Updated the bundled Android ARM64 PanVK driver from RC3 / Mesa 26.3.0-devel to the official PanVK 27.0.0 release (`git-521d5e60aa`), with the release SHA-256 pinned in `app/src/main/assets/bundled-driver.json`.
+- PanVK 27.0.0 is documented upstream as tested on Mali v9, including the Mali-G57 family, and includes fixes to rendering correctness and performance. Direct3D 8–11 should use DXVK over Vulkan; Direct3D 12 uses VKD3D-Proton.
+- This Vulkan driver is **not** an OpenGL implementation and does not supply `libGL.so.1`. The current imported PanPlay 1.2.7 engine still does not include the later WineD3D-Zink / OpenGL (Zink) selection path from PanPlay 1.3.1+.
+- The earlier `libGL.so.1` diagnostic is not, by itself, proof that the PES Direct3D path is blocked when DXVK is actually loaded. The previously observed Wine virtual stack overflow remains unresolved and needs a fresh session log after the driver update.
+- No claim is made that PES 2021 now runs: target-device validation of DXVK D3D11 rendering, game launch, controls, audio, stability and thermal behavior is still required.
