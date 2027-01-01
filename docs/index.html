@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18"><title>PES 2021 PORT — Configurador</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111b2d;--line:#243653;--blue:#168cff;--muted:#9eb0c9;--text:#f3f7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#10294b 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+main{max-width:980px;margin:auto;padding:26px 18px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:#36a3ff}.tag{font-size:12px;color:#9fcfff;border:1px solid #23517e;border-radius:99px;padding:6px 10px}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.08;margin:28px 0 10px}p{color:var(--muted);line-height:1.55}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:22px}.panel{background:linear-gradient(145deg,#142239,#0e1727);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px #0003}h2{font-size:18px;margin:0 0 18px}.field{margin:0 0 16px}.field label{display:block;color:#c8d7eb;font-weight:650;margin-bottom:7px}.field select{width:100%;padding:12px;border-radius:10px;border:1px solid #345071;background:#091323;color:white;font-size:15px}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0a1424;border:1px solid #233a58;border-radius:13px;padding:14px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:23px;display:block;margin-top:5px}.recommend{border-left:3px solid var(--blue);padding:10px 13px;background:#0a1b30;border-radius:8px;margin-top:16px;color:#d7eaff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:10px;padding:12px 16px;background:var(--blue);color:white;font-weight:750;font-size:14px}button.secondary{background:#1c2b42;border:1px solid #345071}.note{font-size:12px;color:#91a5bf;margin-top:15px}.footer{font-size:12px;text-align:center;margin-top:24px;color:#7186a1}
+@media(max-width:720px){.layout{grid-template-columns:1fr}main{padding:20px 14px 38px}}
+</style></head><body><main>
+<div class="top"><div class="brand">PES 2021 <span>PORT</span></div><div class="tag">CONFIGURADOR DE DESEMPENHO</div></div>
+<h1>Prepare a configuração do seu celular</h1><p>Escolha os parâmetros e compare um perfil inicial. O resultado é uma estimativa orientativa, não um benchmark real nem garantia de que o jogo iniciará.</p>
+<div class="layout"><section class="panel"><h2>Configurações</h2>
+<div class="field"><label for="res">Resolução</label><select id="res"><option value="640x360">640 × 360 — econômica</option><option value="800x450" selected>800 × 450 — recomendada para teste</option><option value="960x540">960 × 540 — intermediária</option><option value="1280x720">1280 × 720 — alta</option></select></div>
+<div class="field"><label for="quality">Qualidade gráfica</label><select id="quality"><option value="low" selected>Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select></div>
+<div class="field"><label for="renderer">Renderizador</label><select id="renderer"><option value="vulkan" selected>Vulkan + DXVK (se compatível)</option><option value="opengl">OpenGL + WineD3D (alternativa)</option></select></div>
+<div class="field"><label for="translation">Camada x86-64</label><select id="translation"><option value="fex" selected>FEX</option><option value="box64">Box64</option></select></div>
+<div class="field"><label for="fps">Limite de FPS</label><select id="fps"><option>30</option><option>45</option><option>60</option></select></div>
+<div class="field"><label for="textures">Texturas</label><select id="textures"><option value="low">Baixas</option><option value="medium" selected>Médias</option><option value="high">Altas</option></select></div>
+<div class="field"><label for="memory">Memória para o contêiner</label><select id="memory"><option value="1024">1 GB</option><option value="2048" selected>2 GB</option><option value="3072">3 GB</option></select></div>
+<div class="field"><label for="shadows">Sombras</label><select id="shadows"><option value="off" selected>Desativadas</option><option value="on">Ativadas</option></select></div>
+<div class="actions"><button id="share">Copiar link desta configuração</button><button class="secondary" id="reset">Restaurar recomendada</button></div></section>
+<section class="panel"><h2>Previsão orientativa</h2><div class="result">
+<div class="metric"><small>Perfil calculado</small><strong id="profile">Equilibrado</strong></div>
+<div class="metric"><small>FPS-alvo selecionado</small><strong id="fpsout">30 FPS</strong></div>
+<div class="metric"><small>Carga gráfica relativa</small><strong id="load">Baixa</strong></div>
+<div class="metric"><small>Memória configurada</small><strong id="memout">2 GB</strong></div></div>
+<div class="recommend" id="advice">Comece em 800 × 450, qualidade baixa, sombras desligadas e limite de 30 FPS. Valide primeiro a inicialização do Wine e do Vulkan.</div>
+<p class="note">Não exibimos FPS previsto como número porque ainda não há benchmark validado do PES 2021 neste aparelho. O desempenho depende do driver Mali, Wine, DXVK, tradução x86-64, temperatura e versão do jogo.</p></section></div>
+<div class="footer">PES 2021 PORT · Ferramenta comunitária de configuração · Não afiliado à Konami</div></main>
+<script>
+const ids=['res','quality','renderer','translation','fps','textures','memory','shadows'];const $=id=>document.getElementById(id);
+function values(){return Object.fromEntries(ids.map(id=>[id,$(id).value]))}
+function apply(v){ids.forEach(id=>{if(v[id]!==undefined)$(id).value=v[id]});render()}
+function render(){let v=values(),px=Number(v.res.split('x')[0]),score=(px>=1280?3:px>=960?2:px>=800?1:0)+(v.quality==='high'?2:v.quality==='medium'?1:0)+(v.textures==='high'?1:0)+(v.shadows==='on'?1:0);$('profile').textContent=score<=2?'Econômico':score<=4?'Equilibrado':'Pesado';$('fpsout').textContent=v.fps+' FPS';$('memout').textContent=(Number(v.memory)/1024)+' GB';$('load').textContent=score<=2?'Baixa':score<=4?'Moderada':'Alta';$('advice').textContent=(v.renderer==='vulkan'?'Vulkan/DXVK selecionado: use apenas se PanVK e DXVK forem carregados sem erro. ':'OpenGL/WineD3D selecionado: alternativa para diagnóstico, pode ter desempenho inferior. ')+(v.translation==='fex'?'FEX':'Box64')+' · '+v.res+' · qualidade '+v.quality+' · sombras '+(v.shadows==='on'?'ligadas':'desligadas')+'. Faça testes curtos e observe temperatura e estabilidade.';let u=new URL(location.href);ids.forEach(id=>u.searchParams.set(id,v[id]));history.replaceState(null,'',u)}
+ids.forEach(id=>$(id).addEventListener('change',render));
+$('reset').onclick=()=>apply({res:'800x450',quality:'low',renderer:'vulkan',translation:'fex',fps:'30',textures:'medium',memory:'2048',shadows:'off'});
+$('share').onclick=async()=>{render();try{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copiado!';setTimeout(()=>$('share').textContent='Copiar link desta configuração',1800)}catch(e){prompt('Copie o link:',location.href)}};
+const q=new URLSearchParams(location.search);apply(Object.fromEntries(ids.filter(id=>q.has(id)).map(id=>[id,q.get(id)])));
+</script></body></html>
