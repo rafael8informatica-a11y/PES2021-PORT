@@ -384,9 +384,6 @@ object ContainerManager {
             layerJsonFile.writeText(layerJson.toString(2))
         } catch (_: Exception) {}
 
-        android.util.Log.i("PanPlay-Graphics", if (glLibrary != null)
-            "OpenGL desktop library found: " + glLibrary.absolutePath + "; DRI=" + driDirs.joinToString()
-        else "OpenGL desktop library missing from imagefs/Wine paths; Vulkan configuration remains enabled")
 
         val dxvk = isDxvkEnabled(ctx)
         // nsiproxy.sys=d: on Android the driver's netlink bind is denied (errno 13) and GetAdaptersAddresses /
@@ -424,6 +421,9 @@ object ContainerManager {
         val nativeLibraryPath = nativeLibraryDirs.joinToString(File.pathSeparator) { it.absolutePath }
         val driDirs = listOf(File(imagefs, "usr/lib/aarch64-linux-gnu/dri"),
             File(imagefs, "usr/lib/dri"), File(imagefs, "usr/lib64/dri")).filter { it.isDirectory }
+        android.util.Log.i("PanPlay-Graphics", if (glLibrary != null)
+            "OpenGL desktop library found: " + glLibrary.absolutePath + "; DRI=" + driDirs.joinToString()
+        else "OpenGL desktop library missing from imagefs/Wine paths; Vulkan configuration remains enabled")
 
         val envMap = mutableMapOf(
             "WINEPREFIX" to File(containerDir, ".wine").absolutePath,
