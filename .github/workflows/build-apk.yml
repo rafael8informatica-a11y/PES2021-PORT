@@ -1,0 +1,61 @@
+name: Build PES 2021 PORT with PanPlay 1.2.7
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build meson python3 python3-pip zstd \
+            pkg-config autoconf automake libtool gettext git curl unzip xz-utils bison flex
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;29.0.14206865" "cmake;3.22.1"
+      - name: Prepare PanPlay 1.2.7 runtime components
+        env:
+          OUT: /var/tmp/panvk/components
+          WORK: /var/tmp/panvk/components-build
+          JOBS: 2
+        run: |
+          set -euo pipefail
+          export NDK="$ANDROID_HOME/ndk/29.0.14206865"
+          ./scripts/fetch-launcher-components.sh
+          ./scripts/build-fex-windows.sh
+          ./scripts/build-dxvk.sh
+          ./scripts/build-box64-wow64.sh
+          ./scripts/build-audio.sh
+      - name: Verify all pinned component archives
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path('/var/tmp/panvk/components')
+          components = json.load(open('app/bundled-components.json'))['components']
+          for c in components:
+              p = root / c['file']
+              if not p.is_file(): raise SystemExit(f"missing {p}")
+              got = hashlib.sha256(p.read_bytes()).hexdigest()
+              if got != c['sha256']: raise SystemExit(f"sha256 mismatch {p}: {got}")
+              print('verified', p.name)
+          PY
+      - name: Run JVM unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace --no-daemon
+      - name: Build integrated debug APK
+        run: ./gradlew assembleDebug -PbundleComponents=true -PcomponentsDir=/var/tmp/panvk/components --stacktrace --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PES2021-PORT-PanPlay-1.2.7-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
