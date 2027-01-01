@@ -171,10 +171,15 @@ object ContainerManager {
             val exitCode = runInternal(ctx, listOf("wineboot", "-u"), dir, onLine)
             val systemReg = File(winePrefix, "system.reg")
             if (exitCode == 0 && system32.isDirectory && systemReg.isFile) {
-                val regArgs = listOf("reg", "add", """HKCU\Software\Wine\Drivers""", "/v", "Graphics", "/d", "null", "/f")
+                // Do not disable Wine graphics globally: select its X11 display driver.
+                // OpenGL is provided by the imagefs desktop libGL runtime when available;
+                // Vulkan/DXVK remains configured independently.
+                val regArgs = listOf("reg", "add", """HKCU\Software\Wine\Drivers""", "/v", "Graphics", "/d", "x11", "/f")
                 val regCode = runInternal(ctx, regArgs, dir, onLine)
                 if (regCode != 0) {
-                    onLine("Wine Graphics=null failed during setup (exit=$regCode)")
+                    onLine("Wine Graphics=x11 failed during setup (exit=$regCode)")
+                } else {
+                    onLine("Wine graphics driver enabled: X11")
                 }
                 marker.createNewFile()
                 Result.success(Unit)
