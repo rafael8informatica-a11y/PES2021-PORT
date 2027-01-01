@@ -384,6 +384,10 @@ object ContainerManager {
             layerJsonFile.writeText(layerJson.toString(2))
         } catch (_: Exception) {}
 
+        android.util.Log.i("PanPlay-Graphics", if (glLibrary != null)
+            "OpenGL desktop library found: " + glLibrary.absolutePath + "; DRI=" + driDirs.joinToString()
+        else "OpenGL desktop library missing from imagefs/Wine paths; Vulkan configuration remains enabled")
+
         val dxvk = isDxvkEnabled(ctx)
         // nsiproxy.sys=d: on Android the driver's netlink bind is denied (errno 13) and GetAdaptersAddresses /
         // GetBestRoute then block forever. Games probe the network at startup (UPnP, Steam API, Unity), so
@@ -393,18 +397,33 @@ object ContainerManager {
         // Bionic imagefs revisions may place graphics/runtime libraries in multiarch
         // or lib64 directories, not only /usr/lib. Keep only directories that exist.
         // Android /system/lib64 does not itself provide desktop libGL.so.1.
-        val nativeLibraryDirs = listOf(
-            File(ctx.applicationInfo.nativeLibraryDir),
-            File(imagefs, "usr/lib"),
-            File(imagefs, "usr/lib/aarch64-linux-gnu"),
-            File(imagefs, "usr/lib64"),
-            File(imagefs, "lib"),
-            File(imagefs, "lib/aarch64-linux-gnu"),
-            File(imagefs, "lib64"),
-            File("/system/lib64"),
-            File(wineDir, "lib")
+        // Desktop OpenGL discovery: Android GLES is not a substitute for libGL.so.1.
+        // Repair only the harmless soname-link case when the real libGL.so exists.
+        val glSearchDirs = listOf(
+            File(imagefs, "usr/lib/aarch64-linux-gnu"), File(imagefs, "usr/lib"),
+            File(imagefs, "usr/lib64"), File(imagefs, "lib/aarch64-linux-gnu"),
+            File(imagefs, "lib"), File(imagefs, "lib64"), File(wineDir, "lib"),
+            File(ctx.applicationInfo.nativeLibraryDir)
         ).filter { it.isDirectory }.distinctBy { it.absolutePath }
+        var glLibrary: File? = null
+        for (dir in glSearchDirs) {
+            val soname = File(dir, "libGL.so.1")
+            val unversioned = File(dir, "libGL.so")
+            if (soname.isFile) { glLibrary = soname; break }
+            if (unversioned.isFile) {
+                try { Os.symlink(unversioned.name, soname.absolutePath) } catch (_: Exception) {}
+                if (soname.exists()) { glLibrary = soname; break }
+            }
+        }
+        val nativeLibraryDirs = (glSearchDirs + listOf(
+            File(ctx.applicationInfo.nativeLibraryDir), File(imagefs, "usr/lib"),
+            File(imagefs, "usr/lib/aarch64-linux-gnu"), File(imagefs, "usr/lib64"),
+            File(imagefs, "lib"), File(imagefs, "lib/aarch64-linux-gnu"),
+            File(imagefs, "lib64"), File("/system/lib64"), File(wineDir, "lib")
+        )).filter { it.isDirectory }.distinctBy { it.absolutePath }
         val nativeLibraryPath = nativeLibraryDirs.joinToString(File.pathSeparator) { it.absolutePath }
+        val driDirs = listOf(File(imagefs, "usr/lib/aarch64-linux-gnu/dri"),
+            File(imagefs, "usr/lib/dri"), File(imagefs, "usr/lib64/dri")).filter { it.isDirectory }
 
         val envMap = mutableMapOf(
             "WINEPREFIX" to File(containerDir, ".wine").absolutePath,
@@ -412,6 +431,7 @@ object ContainerManager {
             "TMPDIR" to tmpDir.absolutePath,
             "PATH" to "${wineDir.absolutePath}/bin:${imagefs.absolutePath}/usr/bin:/system/bin",
             "LD_LIBRARY_PATH" to nativeLibraryPath,
+            "LIBGL_DRIVERS_PATH" to driDirs.joinToString(File.pathSeparator) { it.absolutePath },
             "WINEDLLOVERRIDES" to dllOverrides,
             "WINEDEBUG" to "fixme-all",
             "LC_ALL" to "en_US.UTF-8",
