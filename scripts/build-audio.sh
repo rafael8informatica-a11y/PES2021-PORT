@@ -27,8 +27,18 @@ export CC="$TC/bin/$TRIPLE$API-clang" AR="$TC/bin/llvm-ar" RANLIB="$TC/bin/llvm-
 export CFLAGS="-O2 -fPIC -I$P/include" LDFLAGS="-L$P/lib -Wl,-z,max-page-size=16384"
 export PKG_CONFIG_LIBDIR="$P/lib/pkgconfig" PKG_CONFIG_PATH=
 
-fetch() { # url file sha256
-    [ -f "$SRC/$2" ] || { curl -fL -o "$SRC/$2.part" "$1" && mv "$SRC/$2.part" "$SRC/$2"; }
+fetch() { # url file sha256 [fallback-url]
+    if [ ! -f "$SRC/$2" ]; then
+        rm -f "$SRC/$2.part"
+        if ! curl --retry 4 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 -fL -o "$SRC/$2.part" "$1"; then
+            rm -f "$SRC/$2.part"
+            fallback=${4:-}
+            [ -n "$fallback" ] || { echo "download failed: $1" >&2; return 1; }
+            echo "Primary download failed; trying mirror: $fallback" >&2
+            curl --retry 4 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 -fL -o "$SRC/$2.part" "$fallback"
+        fi
+        mv "$SRC/$2.part" "$SRC/$2"
+    fi
     echo "$3  $SRC/$2" | sha256sum -c -
 }
 autotools() { # srcdir builddir args...
@@ -38,7 +48,7 @@ autotools() { # srcdir builddir args...
 }
 
 # --- libltdl (libtool), needed by the pulseaudio daemon's module loader
-fetch https://ftp.gnu.org/gnu/libtool/libtool-$LIBTOOL_VER.tar.xz libtool-$LIBTOOL_VER.tar.xz "$LIBTOOL_SHA256"
+fetch https://ftp.gnu.org/gnu/libtool/libtool-$LIBTOOL_VER.tar.xz libtool-$LIBTOOL_VER.tar.xz "$LIBTOOL_SHA256" https://ftpmirror.gnu.org/libtool/libtool-$LIBTOOL_VER.tar.xz
 rm -rf "$SRC/libtool-$LIBTOOL_VER"; tar -C "$SRC" -xJf "$SRC/libtool-$LIBTOOL_VER.tar.xz"
 autotools "$SRC/libtool-$LIBTOOL_VER/libltdl" "$WORK/build/libltdl" --enable-ltdl-install
 
