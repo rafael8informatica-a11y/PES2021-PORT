@@ -30,7 +30,7 @@ object SessionLogs {
     private val WARN = Regex("(?i)(\\bwarn|\\bwarning\\b|\\bwarn:)")
     private val MESA = Regex("(?i)(panvk|mesa|panfrost|libvulkan_panfrost|kbase|\\bmali\\b|vk_error|vkcreate|vkqueue|device[_ ]lost)")
     // Normal Wine/DXVK noise that is not a failure.
-    private val BENIGN = Regex("(?i)(winebth|libGL\\.so|\\bEDID\\b|rpcrt4.*error 87|error 87|BadImplementation)")
+    private val BENIGN = Regex("(?i)(winebth|\\bEDID\\b|rpcrt4.*error 87|error 87|BadImplementation)")
     fun isError(l: String) = ERR.containsMatchIn(l) && !BENIGN.containsMatchIn(l)
     fun isWarn(l: String) = WARN.containsMatchIn(l)
 
