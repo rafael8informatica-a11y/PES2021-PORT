@@ -1,6 +1,6 @@
 package com.pes2021.port
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -19,7 +19,7 @@ import androidx.documentfile.provider.DocumentFile
 import java.util.Locale
 import kotlin.concurrent.thread
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var deviceText: TextView
     private lateinit var vulkanText: TextView
     private lateinit var scanText: TextView
