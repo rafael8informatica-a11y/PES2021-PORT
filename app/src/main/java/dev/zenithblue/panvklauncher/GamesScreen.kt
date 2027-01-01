@@ -152,7 +152,7 @@ fun GamesScreen(
                 ) {
                     if (games.isEmpty()) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         Text(
-                            "No games yet. Tap Add game to pick a Windows .exe, or run a built-in test below.",
+                            "Nenhum jogo adicionado. Toque em ADICIONAR JOGO para selecionar o executável do Windows.",
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
@@ -182,7 +182,7 @@ fun GamesScreen(
                     }
                     if (builtin.isNotEmpty()) {
                         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                            Text("Built-in tests", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                            Text("Testes do sistema", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() })
                         }
                         items(builtin, key = { it.id }) { g ->
@@ -204,7 +204,7 @@ fun GamesScreen(
                     editing = Shortcut(id = ShortcutStore.newId(), name = "", exe = "")
                 },
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text("Add game") },
+                text = { Text("ADICIONAR JOGO") },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
@@ -238,7 +238,7 @@ fun GamesScreen(
             title = { Text("Delete ${g.name}?") },
             text = { Text("Removes the shortcut only. The game files stay.") },
             confirmButton = {
-                TextButton(onClick = { ShortcutStore.delete(ctx, g); deleting = null; refresh() }) { Text("Delete") }
+                TextButton(onClick = { ShortcutStore.delete(ctx, g); deleting = null; refresh() }) { Text("Excluir") }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } }
         )
@@ -328,17 +328,24 @@ private fun GameCard(
                     Icon(Icons.Rounded.MoreVert, contentDescription = "Options for ${g.name}")
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = onCloseMenu) {
-                    DropdownMenuItem(text = { Text("Launch options") }, onClick = onOptions, leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) }, modifier = Modifier.heightIn(min = 48.dp))
+                    DropdownMenuItem(text = { Text("Opções de inicialização") }, onClick = onOptions, leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) }, modifier = Modifier.heightIn(min = 48.dp))
                     val pctx = LocalContext.current
-                    DropdownMenuItem(text = { Text("Last session performance") }, onClick = { onCloseMenu(); PerfReportActivity.open(pctx, game = g.name) }, leadingIcon = { Icon(Icons.Rounded.Speed, null) }, modifier = Modifier.heightIn(min = 48.dp))
-                    DropdownMenuItem(text = { Text("Edit") }, onClick = onEdit, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, modifier = Modifier.heightIn(min = 48.dp))
-                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = onDuplicate, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) }, modifier = Modifier.heightIn(min = 48.dp))
+                    DropdownMenuItem(text = { Text("Desempenho da última sessão") }, onClick = { onCloseMenu(); PerfReportActivity.open(pctx, game = g.name) }, leadingIcon = { Icon(Icons.Rounded.Speed, null) }, modifier = Modifier.heightIn(min = 48.dp))
+                    DropdownMenuItem(text = { Text("Editar") }, onClick = onEdit, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, modifier = Modifier.heightIn(min = 48.dp))
+                    DropdownMenuItem(text = { Text("Duplicar") }, onClick = onDuplicate, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) }, modifier = Modifier.heightIn(min = 48.dp))
                     DropdownMenuItem(text = { Text("Delete") }, onClick = onDelete, leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
             // Quick launch with the game's saved settings; tapping the card opens the launch sheet instead.
-            FilledIconButton(onClick = onPlay, enabled = !busy, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = if (busy) "Wine is running" else "Launch ${g.name}", modifier = Modifier.size(28.dp))
+            Button(
+                onClick = onPlay,
+                enabled = !busy,
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("JOGAR", fontWeight = FontWeight.Bold)
             }
         }
     }
