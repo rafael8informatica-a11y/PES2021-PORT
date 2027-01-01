@@ -788,7 +788,7 @@ object ContainerManager {
         val extraOvr = (ddraw ?: "") + hlsl
         // Appended in env(), after ensureDxvk: reading defaultDllOverrides here on a fresh install (dxvk_enabled
         // not yet set) dropped d3d9=n, so wined3d loaded and crashed on first launch (NFS MW, G925/G720).
-        launchOpts.set(if (extraOvr.isEmpty()) opts2 else o.copy(env = o.env + (EXTRA_DLL_OVERRIDES to extraOvr)))
+        launchOpts.set(if (extraOvr.isEmpty()) o else o.copy(env = o.env + (EXTRA_DLL_OVERRIDES to extraOvr)))
         try {
             return run(ctx, listOf(exeFile.absolutePath) + (opts2?.args ?: emptyList()), workDir = workDir, onLine = onLine, graphics = true)
         } finally {
