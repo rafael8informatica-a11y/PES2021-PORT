@@ -390,12 +390,28 @@ object ContainerManager {
         // they sat on a black screen. Without the driver those calls fail fast; services/winebus stay up.
         val dllOverrides = defaultDllOverrides(ctx)
 
+        // Bionic imagefs revisions may place graphics/runtime libraries in multiarch
+        // or lib64 directories, not only /usr/lib. Keep only directories that exist.
+        // Android /system/lib64 does not itself provide desktop libGL.so.1.
+        val nativeLibraryDirs = listOf(
+            File(ctx.applicationInfo.nativeLibraryDir),
+            File(imagefs, "usr/lib"),
+            File(imagefs, "usr/lib/aarch64-linux-gnu"),
+            File(imagefs, "usr/lib64"),
+            File(imagefs, "lib"),
+            File(imagefs, "lib/aarch64-linux-gnu"),
+            File(imagefs, "lib64"),
+            File("/system/lib64"),
+            File(wineDir, "lib")
+        ).filter { it.isDirectory }.distinctBy { it.absolutePath }
+        val nativeLibraryPath = nativeLibraryDirs.joinToString(File.pathSeparator) { it.absolutePath }
+
         val envMap = mutableMapOf(
             "WINEPREFIX" to File(containerDir, ".wine").absolutePath,
             "HOME" to containerDir.absolutePath,
             "TMPDIR" to tmpDir.absolutePath,
             "PATH" to "${wineDir.absolutePath}/bin:${imagefs.absolutePath}/usr/bin:/system/bin",
-            "LD_LIBRARY_PATH" to "${ctx.applicationInfo.nativeLibraryDir}:${imagefs.absolutePath}/usr/lib:/system/lib64:${wineDir.absolutePath}/lib",
+            "LD_LIBRARY_PATH" to nativeLibraryPath,
             "WINEDLLOVERRIDES" to dllOverrides,
             "WINEDEBUG" to "fixme-all",
             "LC_ALL" to "en_US.UTF-8",
