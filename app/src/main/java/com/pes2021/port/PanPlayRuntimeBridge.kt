@@ -44,11 +44,45 @@ object PanPlayRuntimeBridge {
         lines += ""
         lines += "[${if (driverPresent) "ARQUIVO PRESENTE" else "ARQUIVO AUSENTE"}] PanVK: ${driver.version}"
         lines += "Biblioteca: ${driver.libPath}"
+
+        // Inspect the actual installed rootfs, not just the component catalogue.
+        // WineD3D may need libGL.so.1; DXVK/VKD3D use Vulkan and do not replace that library.
+        val rootfs = File(activity.filesDir, "contents/imagefs/bionic")
+        val graphicsDirs = listOf(
+            File(rootfs, "usr/lib"),
+            File(rootfs, "usr/lib/aarch64-linux-gnu"),
+            File(rootfs, "usr/lib64"),
+            File(rootfs, "lib"),
+            File(rootfs, "lib/aarch64-linux-gnu"),
+            File(rootfs, "lib64")
+        )
+        val libGl = graphicsDirs.flatMap { dir ->
+            listOf(File(dir, "libGL.so.1"), File(dir, "libGL.so"))
+        }.firstOrNull { it.exists() }
+        val vulkanLoader = listOf(
+            File(rootfs, "usr/lib/libvulkan.so.1"),
+            File(rootfs, "usr/lib/aarch64-linux-gnu/libvulkan.so.1"),
+            File(rootfs, "lib/libvulkan.so.1"),
+            File(activity.applicationInfo.nativeLibraryDir, "libvulkan.so")
+        ).firstOrNull { it.exists() }
+
+        lines += ""
+        lines += "[${if (libGl != null) "PRESENTE" else "AUSENTE"}] OpenGL libGL.so.1" +
+            (libGl?.let { " — ${it.absolutePath}" } ?: " — não encontrada nos diretórios padrão do imagefs")
+        lines += "[${if (vulkanLoader != null) "PRESENTE" else "AUSENTE"}] Vulkan loader" +
+            (vulkanLoader?.let { " — ${it.absolutePath}" } ?: " — loader não encontrado nos caminhos verificados")
         lines += "Container Wine: ${if (ContainerManager.isSetup(activity)) "preparado" else "ainda não preparado"}"
         lines += "Processo Wine: ${if (ContainerManager.isRunning()) "em execução" else "parado"}"
         lines += ""
+
+        if (libGl == null) {
+            lines += "ATENÇÃO: libGL.so.1 não foi localizada no imagefs. Isso confirma uma lacuna para aplicações que usam WineD3D/OpenGL; não instale uma biblioteca aleatória de Android. DXVK precisa do Vulkan e não fornece libGL."
+        }
+        if (vulkanLoader == null) {
+            lines += "ATENÇÃO: o loader Vulkan não foi localizado nos caminhos verificados. A presença do arquivo PanVK, sozinha, não comprova que o loader consiga carregá-lo."
+        }
         lines += if (requiredTypes.all { type -> ContentManager.current(activity, type) != null } && driverPresent) {
-            "Pré-requisitos de arquivos encontrados. Isso ainda não prova que Wine, Vulkan ou um jogo inicializam."
+            "Pré-requisitos de componentes encontrados. Isso ainda não prova que Wine, Vulkan ou um jogo inicializam."
         } else {
             "Ainda faltam componentes obrigatórios e/ou o driver PanVK. Abra o gerenciador PanPlay para instalar ou preparar os arquivos."
         }
