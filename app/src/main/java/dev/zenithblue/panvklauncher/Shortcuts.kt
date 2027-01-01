@@ -89,8 +89,16 @@ object Box64Presets {
         // the observed Wine virtual_setup_exception stack overflow on Android/ARM64.
         "pes2021.exe" to "Stability"
     )
-    /** [Shortcut.fex] if set, else the per-exe default, else "" (FEX default). */
-    fun modeFor(s: Shortcut) = s.fex.ifEmpty { EXE_DEFAULT[java.io.File(s.exe).name.lowercase()] ?: "" }
+    /** [Shortcut.fex] if set, else the per-exe default. PES 2021 starts in the conservative
+     * diagnostic profile: old shortcuts saved with the generic Intermediate default are migrated
+     * to Stability; a deliberate choice made after this update remains selectable in the launch sheet.
+     */
+    fun modeFor(s: Shortcut): String {
+        val exe = java.io.File(s.exe).name.lowercase()
+        val saved = s.fex
+        if (exe == "pes2021.exe" && (saved.isEmpty() || saved == FexPresets.DEFAULT)) return "Stability"
+        return saved.ifEmpty { EXE_DEFAULT[exe] ?: "" }
+    }
     /** Mode shown/saved for a shortcut's [Shortcut.fex] value. */
     fun resolve(m: String) = if (isBox(m)) m else FexPresets.resolve(m)
 
