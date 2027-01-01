@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.AlertDialog
