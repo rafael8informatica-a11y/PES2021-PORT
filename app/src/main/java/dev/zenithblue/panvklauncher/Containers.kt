@@ -408,13 +408,27 @@ object ContainerManager {
             File(ctx.applicationInfo.nativeLibraryDir)
         ).filter { it.isDirectory }.distinctBy { it.absolutePath }
         var glLibrary: File? = null
+        var emptyGlCandidate: File? = null
         for (dir in glSearchDirs) {
             val soname = File(dir, "libGL.so.1")
             val unversioned = File(dir, "libGL.so")
-            if (soname.isFile) { glLibrary = soname; break }
-            if (unversioned.isFile) {
-                try { Os.symlink(unversioned.name, soname.absolutePath) } catch (_: Exception) {}
-                if (soname.exists()) { glLibrary = soname; break }
+            // A zero-byte placeholder (or a dangling symlink) is not a loadable ELF library.
+            // File.isFile alone is insufficient: it can accept an empty regular file.
+            if (soname.isFile && soname.length() > 0L && soname.canRead()) {
+                glLibrary = soname.canonicalFile
+                break
+            }
+            if (soname.exists() && soname.length() == 0L) emptyGlCandidate = soname
+            if (unversioned.isFile && unversioned.length() > 0L && unversioned.canRead()) {
+                try {
+                    if (!soname.exists()) Os.symlink(unversioned.name, soname.absolutePath)
+                } catch (_: Exception) {}
+                if (soname.isFile && soname.length() > 0L) {
+                    glLibrary = soname.canonicalFile
+                    break
+                }
+            } else if (unversioned.exists() && unversioned.length() == 0L) {
+                emptyGlCandidate = unversioned
             }
         }
         val nativeLibraryDirs = (glSearchDirs + listOf(
@@ -426,9 +440,12 @@ object ContainerManager {
         val nativeLibraryPath = nativeLibraryDirs.joinToString(File.pathSeparator) { it.absolutePath }
         val driDirs = listOf(File(imagefs, "usr/lib/aarch64-linux-gnu/dri"),
             File(imagefs, "usr/lib/dri"), File(imagefs, "usr/lib64/dri")).filter { it.isDirectory }
-        android.util.Log.i("PanPlay-Graphics", if (glLibrary != null)
-            "OpenGL desktop library found: " + glLibrary.absolutePath + "; DRI=" + driDirs.joinToString()
-        else "OpenGL desktop library missing from imagefs/Wine paths; Vulkan configuration remains enabled")
+        val glStatus = when {
+            glLibrary != null -> "OpenGL desktop library candidate found: ${glLibrary.absolutePath}; DRI=${driDirs.joinToString()}"
+            emptyGlCandidate != null -> "OpenGL unavailable: found zero-byte placeholder ${emptyGlCandidate.absolutePath}; no loadable libGL.so.1"
+            else -> "OpenGL desktop library missing from imagefs/Wine paths; Vulkan configuration remains enabled"
+        }
+        android.util.Log.i("PanPlay-Graphics", glStatus)
 
         val envMap = mutableMapOf(
             "WINEPREFIX" to File(containerDir, ".wine").absolutePath,
