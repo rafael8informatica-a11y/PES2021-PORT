@@ -769,7 +769,14 @@ object ContainerManager {
         // device driver" under Wine; its own "nostartup" switch skips it and the menu + games run.
         val aoe = exeFile.name.lowercase() in setOf("age2_x2.exe", "empires2.exe", "age2_x1.exe")
         val opts2 = if (aoe && opts?.args?.contains("nostartup") != true) (opts ?: LaunchOptions()).let { it.copy(args = it.args + "nostartup") } else opts
-        val o = opts2 ?: LaunchOptions()
+        val oBase = opts2 ?: LaunchOptions()
+        val isPes2021 = exeFile.name.equals("pes2021.exe", ignoreCase = true)
+        // Capture Wine errors/warnings with timestamps for the PES startup investigation. Keep this
+        // scoped to PES 2021 so other games retain the launcher's quieter default logging.
+        val o = if (isPes2021) oBase.copy(
+            env = oBase.env + ("WINEDEBUG" to "+timestamp,+pid,+tid,err+all,warn+all")
+        ) else oBase
+        if (isPes2021) onLine("PES 2021 diagnostic launch: FEX=" + o.fexMode.ifEmpty { FexPresets.DEFAULT } + "; Wine errors/warnings enabled.")
         // Burnout Paradise compiles its HLSL at runtime through d3dx9_37 -> d3dcompiler_43. Proton 11.0-2's bundled
         // vkd3d-shader 1.18 emits SM3 bytecode that renders the world black/garbage (same bytecode is wrong on desktop
         // RADV too); Wine 11.19's compiler (bundled in deps/x86) gives correct shaders.
