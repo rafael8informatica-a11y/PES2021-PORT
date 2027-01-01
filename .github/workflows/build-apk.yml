@@ -3,7 +3,7 @@ name: Build PES 2021 PORT with PanPlay 1.2.7
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, five-stars-gta-autolaunch-fix ]
   pull_request:
     branches: [ main, master ]
 
