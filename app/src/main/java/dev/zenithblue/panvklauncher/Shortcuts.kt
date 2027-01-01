@@ -83,7 +83,12 @@ object Box64Presets {
 
     // Per-exe default when the game has no saved choice. NFS Undercover (SecuROM self-modifying code) stalls forever
     // at "Compiling shaders" under FEX 2609.1 and 2610 (SMC re-translation loop) but runs on WowBox64.
-    private val EXE_DEFAULT = mapOf("nfs.exe" to "Box64 Stability")
+    private val EXE_DEFAULT = mapOf(
+        "nfs.exe" to "Box64 Stability",
+        // PES 2021: start with FEX stability (full TSO, no multiblock) while diagnosing
+        // the observed Wine virtual_setup_exception stack overflow on Android/ARM64.
+        "pes2021.exe" to "Stability"
+    )
     /** [Shortcut.fex] if set, else the per-exe default, else "" (FEX default). */
     fun modeFor(s: Shortcut) = s.fex.ifEmpty { EXE_DEFAULT[java.io.File(s.exe).name.lowercase()] ?: "" }
     /** Mode shown/saved for a shortcut's [Shortcut.fex] value. */
