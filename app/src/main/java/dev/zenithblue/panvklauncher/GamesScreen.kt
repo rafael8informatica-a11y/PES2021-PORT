@@ -150,6 +150,23 @@ fun GamesScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                        PortHomeHero(
+                            gameCount = games.size,
+                            busy = busy,
+                            onLaunch = {
+                                val pes = games.firstOrNull {
+                                    it.name.contains("PES 2021", ignoreCase = true) ||
+                                        it.exe.contains("pes2021.exe", ignoreCase = true)
+                                } ?: games.firstOrNull()
+                                if (pes != null) onLaunch(pes)
+                                else {
+                                    editingIsNew = true
+                                    editing = Shortcut(id = ShortcutStore.newId(), name = "PES 2021", exe = "")
+                                }
+                            }
+                        )
+                    }
                     if (games.isEmpty()) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         Text(
                             "Nenhum jogo adicionado. Toque em ADICIONAR JOGO para selecionar o executável do Windows.",
@@ -255,6 +272,54 @@ fun GamesScreen(
                 }
             }
         )
+    }
+}
+
+/** Premium PES landing panel. Primary action launches the saved shortcut. */
+@Composable
+private fun PortHomeHero(gameCount: Int, busy: Boolean, onLaunch: () -> Unit) {
+    val accent = androidx.compose.ui.graphics.Color(0xFF168BFF)
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF101A32))) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = accent.copy(alpha = 0.16f), shape = RoundedCornerShape(10.dp)) {
+                    Text("PES", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFF70B8FF),
+                        fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                }
+                Spacer(Modifier.width(10.dp))
+                Text("2021 PORT", color = androidx.compose.ui.graphics.Color.White,
+                    fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, letterSpacing = 2.sp)
+            }
+            Text("SEU FUTEBOL.\nNO ANDROID.", color = androidx.compose.ui.graphics.Color.White,
+                style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, lineHeight = 34.sp)
+            Text("Central de jogos Windows com ambiente, gráficos e controles configuráveis.",
+                color = androidx.compose.ui.graphics.Color(0xFFB9C7DF), style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = androidx.compose.ui.graphics.Color(0xFF1D3558), shape = RoundedCornerShape(50)) {
+                    Text("$gameCount jogos na biblioteca", color = androidx.compose.ui.graphics.Color(0xFFD8E8FF),
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelMedium)
+                }
+                Spacer(Modifier.weight(1f))
+                Text(if (busy) "AMBIENTE OCUPADO" else "PORT ANDROID",
+                    color = androidx.compose.ui.graphics.Color(0xFF8FA8C9),
+                    style = MaterialTheme.typography.labelSmall, letterSpacing = 1.sp)
+            }
+            Button(onClick = onLaunch, enabled = !busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = accent, contentColor = androidx.compose.ui.graphics.Color.White),
+                shape = RoundedCornerShape(15.dp)) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(9.dp))
+                Text("INICIAR JOGO", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            }
+            Text("A inicialização depende dos componentes e arquivos do jogo estarem configurados.",
+                color = androidx.compose.ui.graphics.Color(0xFF91A0B9), style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 
