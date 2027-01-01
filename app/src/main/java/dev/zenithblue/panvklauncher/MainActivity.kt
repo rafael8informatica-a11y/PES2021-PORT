@@ -489,6 +489,18 @@ fun LauncherApp(
         }
     }
 
+    // External launch requests must pass through the same storage permission gate as manual launches.
+    // The pending path is resumed by the ON_RESUME observer after Android grants All files access.
+    var autoRunTriggered by remember { mutableStateOf(false) }
+    LaunchedEffect(autoRunExe, isContainerSetup) {
+        if (autoRunExe != null && !autoRunTriggered && isContainerSetup && !isWineRunning && !isSettingUp) {
+            autoRunTriggered = true
+            addLog("PanPlay auto-launch requested: $autoRunExe")
+            Log.i("PanVKLauncher", "Auto-launch requested: $autoRunExe")
+            runExeWithPermission(autoRunExe)
+        }
+    }
+
     fun runProbe(driver: Driver) {
         if (isProbing) return
         isProbing = true
@@ -517,14 +529,6 @@ fun LauncherApp(
         if (autoprobe && !autoprobeTriggered) {
             autoprobeTriggered = true
             runProbe(selectedDriver)
-        }
-    }
-
-    var autoRunTriggered by remember { mutableStateOf(false) }
-    LaunchedEffect(autoRunExe, isContainerSetup) {
-        if (autoRunExe != null && !autoRunTriggered && isContainerSetup && !isWineRunning) {
-            autoRunTriggered = true
-            runWineExe(autoRunExe)
         }
     }
 
