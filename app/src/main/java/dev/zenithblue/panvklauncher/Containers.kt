@@ -395,7 +395,7 @@ object ContainerManager {
             "HOME" to containerDir.absolutePath,
             "TMPDIR" to tmpDir.absolutePath,
             "PATH" to "${wineDir.absolutePath}/bin:${imagefs.absolutePath}/usr/bin:/system/bin",
-            "LD_LIBRARY_PATH" to "${imagefs.absolutePath}/usr/lib:/system/lib64:${wineDir.absolutePath}/lib",
+            "LD_LIBRARY_PATH" to "${ctx.applicationInfo.nativeLibraryDir}:${imagefs.absolutePath}/usr/lib:/system/lib64:${wineDir.absolutePath}/lib",
             "WINEDLLOVERRIDES" to dllOverrides,
             "WINEDEBUG" to "fixme-all",
             "LC_ALL" to "en_US.UTF-8",
